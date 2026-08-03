@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# 测试与工具缓存
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 应用运行时生成的数据
+# Data generated while the application runs
+IMAGE/
+record/info.db
+record/feature_centers.csv
+record/face_numbers.txt
+record/face_names.txt
+record/thing_names.txt
+
+# 编辑器
+# Editors
+.idea/
+.vscode/
+*.swp
+.DS_Store
