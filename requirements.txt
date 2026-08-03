@@ -1,0 +1,14 @@
+# 运行应用所必需的依赖。
+# Dependencies required to run the application.
+numpy>=1.17
+Pillow>=6.0
+PyQt5>=5.12
+requests>=2.20
+
+# 只有"按人物整理"功能需要下面两个包。它们需要C++编译器和CMake，安装较慢，
+# 因此没有它们时应用的其他功能依然可以正常使用。
+# The two packages below are only needed to sort by people. They require a C++
+# compiler and CMake and are slow to install, so the rest of the application
+# works without them.
+# dlib>=19.17
+# opencv-python>=4.0
