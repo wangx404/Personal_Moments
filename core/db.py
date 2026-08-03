@@ -156,7 +156,7 @@ def connection(database=None):
     error and always close the connection.
 
     原代码在处理线程中直接调用conn.close()，一旦中途抛出异常连接就会泄漏，
-    而CheckThread更是完全没有提交事务，导致删除操作被静默丢弃。
+    而失效记录检查更是完全没有提交事务，导致删除操作被静默丢弃。
     The original code called ``conn.close()`` at the end of a worker, leaking
     the connection whenever an exception was raised in between, and the
     integrity check never committed at all so its deletions were silently lost.

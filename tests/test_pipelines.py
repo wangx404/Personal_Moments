@@ -5,7 +5,6 @@
 End to end tests of the sorting pipelines.
 """
 
-import json
 import os
 
 import pytest
