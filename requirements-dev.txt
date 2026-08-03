@@ -1,0 +1,4 @@
+# 开发和测试所需的依赖。
+# Dependencies needed for development and testing.
+-r requirements.txt
+pytest>=6.0
