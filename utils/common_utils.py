@@ -252,7 +252,9 @@ def load_api_key(key_file=None):
         key_file = config.KEY_FILE
     api_key_dict = dict()
     if not os.path.exists(key_file):
-        logger.warning("API key file %s does not exist.", key_file)
+        # 调用方会自行决定如何提示用户，这里只记录调试信息。
+        # Callers decide how to tell the user, so only a debug note is logged.
+        logger.debug("API key file %s does not exist.", key_file)
         return api_key_dict
     with open(key_file, "r", encoding="utf-8") as key_source:
         for line in key_source:

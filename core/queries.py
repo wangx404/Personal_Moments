@@ -18,8 +18,8 @@ import json
 import logging
 import os
 
-from .categories import (SUMMARY_TABLE, category_of_column,
-                         column_is_multi_valued, get_category)
+from . import categories as registry
+from .categories import SUMMARY_TABLE
 from .db import check_column_name, check_table_name
 
 logger = logging.getLogger(__name__)
@@ -87,7 +87,7 @@ def _match_clause(column, value):
         matching parameter, (str, str)
     """
     check_column_name(column)
-    if column_is_multi_valued(column):
+    if registry.column_is_multi_valued(column):
         return ("%s LIKE ? ESCAPE '%s'" % (column, LIKE_ESCAPE),
                 json_element_pattern(value))
     return ("%s = ?" % column, value)
@@ -388,7 +388,7 @@ def group_images(cursor, category):
     :return: (column, value, cover image) tuples, list
     """
     if not hasattr(category, "group_columns"):
-        category = get_category(category)
+        category = registry.get_category(category)
     if category.multi_valued:
         return _group_multi_valued(cursor, category)
     return _group_single_valued(cursor, category)
@@ -533,9 +533,8 @@ def delete_image_everywhere(cursor, image_file):
     :param image_file: image file, str
     :return None:
     """
-    from .categories import CATEGORIES
     delete_image_from_table(cursor, SUMMARY_TABLE, image_file)
-    for category in CATEGORIES:
+    for category in registry.CATEGORIES:
         delete_image_from_table(cursor, category.name, image_file)
 
 
@@ -600,7 +599,7 @@ def remove_image_from_subclass(cursor, category_name, subclass, image_file):
     :param image_file: image file, str
     :return: name of the image link that has to be deleted, str/None
     """
-    category = get_category(category_name)
+    category = registry.get_category(category_name)
     if not category.multi_valued:
         raise ValueError("Category %s does not support removing single images"
                          % category_name)
@@ -628,19 +627,30 @@ def remove_image_from_subclass(cursor, category_name, subclass, image_file):
     return deleted_link
 
 
-def rename_subclass(cursor, category_name, old_name, new_name):
+def rename_subclass(cursor, category_name, column, old_name, new_name):
     """
     重命名一个子类。
     Rename a subclass.
 
+    列名由调用方给出：一个类别可以有多级分组（地点分为城市和城区），只用类别的主分组列
+    会把城区的重命名写到城市那一列上。
+    The column is supplied by the caller because a category can group on
+    several levels: a place is grouped by city and by district, and using only
+    the primary group column would write the rename of a district into the city
+    column.
+
     :param cursor: cursor of database, sqlite3.Cursor
     :param category_name: category name, str
+    :param column: group column holding the subclass, str
     :param old_name: current name of the subclass, str
     :param new_name: new name of the subclass, str
     :return: number of modified images, int
     """
-    category = get_category(category_name)
-    column = category.group_column
+    category = registry.get_category(category_name)
+    check_column_name(column)
+    if column not in category.group_columns:
+        raise ValueError("%r is not a group column of category %s"
+                         % (column, category_name))
     if not category.multi_valued:
         cursor.execute("UPDATE Summary SET %s = ? WHERE %s = ?" % (column, column),
                        (new_name, old_name))
@@ -671,8 +681,7 @@ def query_image_links(cursor, image_file):
     :param image_file: image file, str
     :return: relative link paths, list
     """
-    from .categories import all_links
-    links = all_links()
+    links = registry.all_links()
     columns = []
     for link in links:
         columns.extend(link.path_columns)

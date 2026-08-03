@@ -194,12 +194,7 @@ THING = Category(
 # The registry itself. Append here to add a new category.
 CATEGORIES = (DATE, PLACE, PEOPLE, THING)
 
-CATEGORIES_BY_NAME = OrderedDict((category.name, category) for category in CATEGORIES)
-
-# 所有表格的名称，用于表名校验。
-# Names of all tables, used to validate table names.
 SUMMARY_TABLE = "Summary"
-TABLE_NAMES = frozenset([SUMMARY_TABLE] + [category.name for category in CATEGORIES])
 
 # 表Summary中与任何类别无关的列。
 # Columns of the Summary table that do not belong to any category.
@@ -207,6 +202,33 @@ BASE_SUMMARY_COLUMNS = (
     Column("image_file", "nvarchar PRIMARY KEY"),
     Column("md5", "char(32)"),
 )
+
+# 本模块中的查询函数都在调用时读取CATEGORIES，而不是把结果固化成模块常量：注册表是
+# 唯一的事实来源，任何一处把它快照下来都会让新增的类别在那里失效。
+# The lookup functions below read CATEGORIES when they are called instead of
+# freezing their result into module constants. The registry is the single
+# source of truth, and any place that snapshots it silently stops seeing newly
+# added categories.
+
+
+def categories_by_name():
+    """
+    获取名称到类别的映射。
+    Get the mapping from a name to its category.
+
+    :return: name to category mapping, OrderedDict
+    """
+    return OrderedDict((category.name, category) for category in CATEGORIES)
+
+
+def table_names():
+    """
+    获取所有表格的名称，用于表名校验。
+    Get the names of every table, used to validate table names.
+
+    :return: table names, frozenset
+    """
+    return frozenset([SUMMARY_TABLE] + [category.name for category in CATEGORIES])
 
 
 def get_category(name):
@@ -218,11 +240,12 @@ def get_category(name):
     :return: category, Category
     :raises KeyError: when the name is unknown
     """
+    known = categories_by_name()
     try:
-        return CATEGORIES_BY_NAME[name]
+        return known[name]
     except KeyError:
         raise KeyError("Unknown category %r, expected one of %s"
-                       % (name, sorted(CATEGORIES_BY_NAME)))
+                       % (name, sorted(known)))
 
 
 def summary_columns():

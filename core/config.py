@@ -55,10 +55,12 @@ THING_NAME_FILE = RECORD_DIR / "thing_names.txt"
 # 人脸特征向量的维度（由dlib的识别模型决定）。
 # Dimension of a face feature vector (fixed by the dlib recognition model).
 FEATURE_DIM = 128
-# 人脸聚类的距离阈值。KNN_THRESHOLD.md中的实验表明0.3的聚类效果最好。
-# Distance threshold used for face clustering. The experiment recorded in
-# KNN_THRESHOLD.md shows that 0.3 gives the best clustering result.
-FACE_DISTANCE_THRESHOLD = 0.3
+# 人脸聚类的距离阈值（欧氏距离）。KNN_THRESHOLD.md中的实验表明距离平方0.3的聚类效果
+# 最好，对应的欧氏距离为sqrt(0.3)≈0.55，与dlib官方推荐的0.6也基本一致。
+# Distance threshold (euclidean) used for face clustering. The experiment in
+# KNN_THRESHOLD.md found a squared distance of 0.3 to work best, which is a
+# euclidean distance of sqrt(0.3) ~ 0.55, close to the 0.6 dlib recommends.
+FACE_DISTANCE_THRESHOLD = 0.55
 # 人脸检测方法："dlib"（快）或"dlib_cnn"（准确但没有GPU时很慢）。
 # Face detection method: "dlib" (fast) or "dlib_cnn" (accurate but very slow
 # without a GPU).

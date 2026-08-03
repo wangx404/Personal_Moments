@@ -15,9 +15,9 @@ import logging
 import sqlite3
 from contextlib import contextmanager
 
+from . import categories as registry
 from . import config
-from .categories import (BASE_SUMMARY_COLUMNS, CATEGORIES, SUMMARY_TABLE,
-                         TABLE_NAMES, summary_columns)
+from .categories import BASE_SUMMARY_COLUMNS, SUMMARY_TABLE, summary_columns
 
 logger = logging.getLogger(__name__)
 
@@ -36,9 +36,10 @@ def check_table_name(table):
     :return table: the validated table name, str
     :raises ValueError: when the table name is unknown
     """
-    if table not in TABLE_NAMES:
+    known = registry.table_names()
+    if table not in known:
         raise ValueError("Unknown table %r, expected one of %s"
-                         % (table, sorted(TABLE_NAMES)))
+                         % (table, sorted(known)))
     return table
 
 
@@ -107,7 +108,7 @@ def ensure_schema(conn):
     """
     cursor = conn.cursor()
     cursor.execute(_summary_creation_sql())
-    for category in CATEGORIES:
+    for category in registry.CATEGORIES:
         cursor.execute(_subtable_creation_sql(category.name))
 
     # 旧版本的数据库可能缺少新类别的列，此处补齐。

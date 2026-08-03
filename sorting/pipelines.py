@@ -174,10 +174,12 @@ class SortPipeline(object):
                 conn.commit()
                 self._report(progress, index, total)
 
+            if total == 0:
+                # 没有图片需要处理时循环不会执行，但进度条仍应走到100%。
+                # The loop does not run for an empty directory, yet the
+                # progress bar should still reach 100%.
+                self._report(progress, 1, 1)
             self.finish(cursor)
-        # 即使没有任何图片需要处理，也要让进度条走到100%。
-        # Move the progress bar to 100% even when there was nothing to do.
-        self._report(progress, 1, 1)
         logger.info("%s: %d image(s) recorded.", self.category_name, recorded)
         return recorded
 
@@ -558,7 +560,8 @@ class IntegrityCheckPipeline(object):
                     removed += 1
                     conn.commit()
                 SortPipeline._report(progress, index, total)
-        SortPipeline._report(progress, 1, 1)
+            if total == 0:
+                SortPipeline._report(progress, 1, 1)
         logger.info("Checked %d image(s), removed %d stale record(s).",
                     len(image_list), removed)
         return removed
